@@ -1,6 +1,8 @@
 # Home Credit Default Risk
 **Probability of Default (PD) model** built on the [Home Credit Kaggle dataset](https://www.kaggle.com/c/home-credit-default-risk), following retail banking methodology end-to-end — from raw multi-table data to a deployable scorecard API.
 
+**Maintained by [marvelayush](https://github.com/marvelayush)** · Based on the original work by [Mekhty111](https://github.com/Mekhty111/Home-Credit-Default-Risk)
+
 
 [![Python](https://img.shields.io/badge/Python-3.13-blue?style=flat-square&logo=python)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green?style=flat-square&logo=fastapi)](https://fastapi.tiangolo.com)
@@ -193,7 +195,7 @@ Raw Data (7 tables)
 ### 1 · Clone and install
 
 ```bash
-git clone https://github.com/Mekhty111/Home-Credit-Default-Risk.git
+git clone https://github.com/marvelayush/Home-Credit-Default-Risk.git
 cd Home-Credit-Default-Risk
 
 python -m venv venv
@@ -423,3 +425,11 @@ statsmodels
 ---
 
 *Built with Python · FastAPI · Jinja2 · scikit-learn · LightGBM · OptimalBinning*
+
+---
+
+## Author
+
+**marvelayush** · [GitHub](https://github.com/marvelayush)
+
+Original project by [Mekhty111](https://github.com/Mekhty111/Home-Credit-Default-Risk). Released under the [MIT License](LICENSE).

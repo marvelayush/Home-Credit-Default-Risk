@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% block title %}New application{% endblock %}
+
+{% macro num(id, label, suffix='', placeholder='', hint='', cls='') -%}
+<div class="field {{ cls }}">
+  <label class="field__label" for="{{ id }}">
+    <span data-i18n="{{ label }}"></span>
+    {% if hint %}<span class="field__hint" data-i18n="{{ hint }}"></span>{% endif %}
+  </label>
+  <div class="input-wrap">
+    <input class="input input--mono" id="{{ id }}" name="{{ id }}" type="text" inputmode="decimal" autocomplete="off" placeholder="{{ placeholder }}" />
+    {% if suffix %}<span class="input-wrap__suffix" data-i18n="{{ suffix }}">{{ suffix }}</span>{% endif %}
+  </div>
+  <div class="field__error" data-error-for="{{ id }}"></div>
+</div>
+{%- endmacro %}
+
+{% macro sel(id, label, cls='') -%}
+<div class="field {{ cls }}">
+  <label class="field__label" for="{{ id }}"><span data-i18n="{{ label }}"></span></label>
+  <select class="select" id="{{ id }}" name="{{ id }}"></select>
+</div>
+{%- endmacro %}
+
+{% macro sw(id, label) -%}
+<label class="switch"><input type="checkbox" id="{{ id }}" name="{{ id }}" /><span class="switch__track"></span><span data-i18n="{{ label }}"></span></label>
+{%- endmacro %}
+
+{% block content %}
+<div class="container">
+  <header class="page-head">
+    <div>
+      <div class="page-head__eyebrow"><span data-i18n="sc_eyebrow"></span></div>
+      <h1 class="page-head__title">
+        <span data-i18n="sc_title_a"></span> <span data-i18n="sc_title_b"></span>
+      </h1>
+      <p class="page-head__sub" data-reveal style="--d:150ms" data-i18n="sc_sub"></p>
+    </div>
+  </header>
+
+  <div class="scorer">
+    <form class="scorer__form" id="score-form" novalidate>
+      <div class="toolbar" data-reveal>
+        <div class="toolbar__group">
+          <span class="toolbar__label" data-i18n="presets_label"></span>
+          <button type="button" class="preset" data-preset="prime"><span class="band-dot" style="background:var(--band-vl)"></span><span data-i18n="preset_prime"></span></button>
+          <button type="button" class="preset" data-preset="average"><span class="band-dot" style="background:var(--band-m)"></span><span data-i18n="preset_average"></span></button>
+          <button type="button" class="preset" data-preset="subprime"><span class="band-dot" style="background:var(--band-vh)"></span><span data-i18n="preset_subprime"></span></button>
+        </div>
+        <div class="toolbar__group">
+          <div class="segmented" role="radiogroup" style="height:34px">
+            <input type="radio" name="mode" id="mode-form" value="form" checked /><label for="mode-form"><span data-i18n="mode_form"></span></label>
+            <input type="radio" name="mode" id="mode-json" value="json" /><label for="mode-json"><span data-i18n="mode_json"></span></label>
+          </div>
+          <button type="button" class="btn btn--ghost btn--sm" id="reset-btn"><svg class="icon"><use href="#i-refresh"/></svg><span data-i18n="btn_reset"></span></button>
+        </div>
+      </div>
+
+      <div id="form-mode" style="display:flex;flex-direction:column;gap:16px">
+        <!-- External scores -->
+        <section class="card form-card" data-reveal style="--d:60ms">
+          <div class="form-card__head">
+            <span class="icon-chip"><svg class="icon"><use href="#i-shield"/></svg></span>
+            <div><div class="form-card__title" data-i18n="sec_bureau"></div><div class="form-card__sub" data-i18n="sec_bureau_sub"></div></div>
+            <span class="form-card__step">01</span>
+          </div>
+          <div class="form-card__body form-card__body--3">
+            {% for n in [1, 2, 3] %}
+            <div class="bureau-score" data-ext="{{ n }}">
+              <div class="bureau-score__top">
+                <label class="bureau-score__name" for="ext{{ n }}" data-i18n="ext_{{ n }}"></label>
+                <span class="bureau-score__value" id="ext{{ n }}-val">0.50</span>
+              </div>
+              <div class="range"><input type="range" id="ext{{ n }}" name="ext{{ n }}" min="0" max="1" step="0.01" value="0.5" /></div>
+              <div class="bureau-score__foot">
+                <span class="mono">0</span>
+                <label class="switch"><input type="checkbox" id="ext{{ n }}-on" checked /><span class="switch__track"></span><span data-i18n="no_data"></span></label>
+                <span class="mono">1</span>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </section>
+
+        <!-- Applicant -->
+        <section class="card form-card" data-reveal style="--d:100ms">
+          <div class="form-card__head">
+            <span class="icon-chip"><svg class="icon"><use href="#i-user"/></svg></span>
+            <div><div class="form-card__title" data-i18n="sec_applicant"></div><div class="form-card__sub" data-i18n="sec_applicant_sub"></div></div>
+            <span class="form-card__step">02</span>
+          </div>
+          <div class="form-card__body">
+            {{ num('age', 'f_age', 'unit_years', '35') }}
+            <div class="field">
+              <span class="field__label"><span data-i18n="f_gender"></span></span>
+              <div class="segmented" role="radiogroup">
+                <input type="radio" name="gender" id="g-f" value="F" /><label for="g-f" data-i18n="g_female"></label>
+                <input type="radio" name="gender" id="g-m" value="M" /><label for="g-m" data-i18n="g_male"></label>
+              </div>
+            </div>
+            {{ sel('education', 'f_education') }}
+            {{ sel('income_type', 'f_income_type') }}
+            {{ sel('occupation', 'f_occupation') }}
+            {{ sel('organization', 'f_organization') }}
+            <div class="field span-2">
+              <label class="field__label" for="employed">
+                <span data-i18n="f_employed"></span>
+                {{ sw('not_employed', 'f_not_employed') }}
+              </label>
+              <div class="input-wrap">
+                <input class="input input--mono" id="employed" name="employed" type="text" inputmode="decimal" autocomplete="off" placeholder="5" />
+                <span class="input-wrap__suffix" data-i18n="unit_years"></span>
+              </div>
+              <div class="field__error" data-error-for="employed"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Loan -->
+        <section class="card form-card" data-reveal style="--d:140ms">
+          <div class="form-card__head">
+            <span class="icon-chip"><svg class="icon"><use href="#i-wallet"/></svg></span>
+            <div><div class="form-card__title" data-i18n="sec_loan"></div><div class="form-card__sub" data-i18n="sec_loan_sub"></div></div>
+            <span class="form-card__step">03</span>
+          </div>
+          <div class="form-card__body">
+            {{ num('credit', 'f_credit', '', '500 000') }}
+            {{ num('annuity', 'f_annuity', '', '25 000') }}
+            {{ num('goods', 'f_goods', '', '450 000') }}
+            {{ num('income', 'f_income', '', '180 000', 'hint_income') }}
+            <div class="ratios">
+              <div class="ratio" id="r-pti"><div class="ratio__label"><span data-i18n="r_pti"></span><span class="tip-icon" tabindex="0" data-i18n-attr="data-tip:tip_pti"><svg class="icon"><use href="#i-info"/></svg></span></div><div class="ratio__value">—</div></div>
+              <div class="ratio" id="r-cti"><div class="ratio__label"><span data-i18n="r_cti"></span><span class="tip-icon" tabindex="0" data-i18n-attr="data-tip:tip_cti"><svg class="icon"><use href="#i-info"/></svg></span></div><div class="ratio__value">—</div></div>
+              <div class="ratio" id="r-ltv"><div class="ratio__label"><span data-i18n="r_ltv"></span><span class="tip-icon" tabindex="0" data-i18n-attr="data-tip:tip_ltv"><svg class="icon"><use href="#i-info"/></svg></span></div><div class="ratio__value">—</div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Credit history -->
+        <section class="card form-card" data-reveal style="--d:180ms">
+          <div class="form-card__head">
+            <span class="icon-chip"><svg class="icon"><use href="#i-history"/></svg></span>
+            <div><div class="form-card__title" data-i18n="sec_history"></div><div class="form-card__sub" data-i18n="sec_history_sub"></div></div>
+            <span class="form-card__step">04</span>
+          </div>
+          <div class="form-card__body">
+            {{ num('b_active', 'f_active', '', '2') }}
+            {{ num('b_closed', 'f_closed', '', '3') }}
+            {{ num('b_debt', 'f_debt', '', '170 000') }}
+            {{ num('b_overdue', 'f_overdue', '', '0') }}
+            {{ num('p_refused', 'f_refused', '', '0') }}
+            {{ num('p_approval', 'f_approval', '%', '80') }}
+            {{ num('i_late', 'f_late', '%', '2') }}
+            {{ num('i_days_late', 'f_days_late', '', '1') }}
+          </div>
+        </section>
+
+        <!-- Additional -->
+        <section class="card form-card collapsible" id="more" data-reveal style="--d:220ms">
+          <button type="button" class="collapsible__toggle" aria-expanded="false" aria-controls="more-panel">
+            <span class="icon-chip"><svg class="icon"><use href="#i-sliders"/></svg></span>
+            <div><div class="form-card__title" data-i18n="sec_more"></div><div class="form-card__sub" data-i18n="sec_more_sub"></div></div>
+            <svg class="icon chev"><use href="#i-chevron-down"/></svg>
+          </button>
+          <div class="collapsible__panel" id="more-panel">
+            <div class="collapsible__inner">
+              <div class="form-card__body">
+                {{ num('id_years', 'f_id_age', 'unit_years_ago', '9') }}
+                {{ num('reg_years', 'f_reg_age', 'unit_years_ago', '12') }}
+                {{ num('phone_years', 'f_phone', 'unit_years_ago', '2') }}
+                {{ num('car_age', 'f_car_age', 'unit_years', '—') }}
+                <div class="field">
+                  <span class="field__label"><span data-i18n="f_region"></span></span>
+                  <div class="segmented" role="radiogroup">
+                    <input type="radio" name="region" id="rg-1" value="1" /><label for="rg-1">1</label>
+                    <input type="radio" name="region" id="rg-2" value="2" /><label for="rg-2">2</label>
+                    <input type="radio" name="region" id="rg-3" value="3" /><label for="rg-3">3</label>
+                  </div>
+                </div>
+                {{ num('region_pop', 'f_region_pop', '', '0.019') }}
+                <div class="span-all" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 16px">
+                  {{ sw('work_outside', 'f_work_outside') }}
+                  {{ sw('live_outside', 'f_live_outside') }}
+                  {{ sw('emp_phone', 'f_emp_phone') }}
+                  {{ sw('doc3', 'f_doc3') }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="card card--pad" id="json-mode" hidden>
+        <textarea class="json-editor" id="json-input" spellcheck="false" aria-label="JSON payload"></textarea>
+        <p class="note" style="margin-top:12px;border:0;padding:0;background:none"><svg class="icon"><use href="#i-info"/></svg><span data-i18n="json_hint"></span></p>
+      </section>
+
+      <div class="submit-bar">
+        <div class="coverage">
+          <svg class="coverage__ring" viewBox="0 0 40 40" aria-hidden="true">
+            <circle class="track" cx="20" cy="20" r="16"/>
+            <circle class="val" id="coverage-ring" cx="20" cy="20" r="16" stroke-dasharray="100.53" stroke-dashoffset="100.53"/>
+          </svg>
+          <div style="min-width:0">
+            <div class="coverage__title"><span data-i18n="coverage_title"></span> <span class="mono" id="coverage-pct">0%</span></div>
+            <div class="coverage__sub" id="coverage-sub"></div>
+          </div>
+        </div>
+        <button type="submit" class="btn btn--accent btn--lg" id="score-btn">
+          <span data-i18n="btn_score"></span>
+          <span class="kbd" aria-hidden="true" id="kbd-hint">Ctrl ↵</span>
+        </button>
+      </div>
+    </form>
+
+    <aside class="scorer__aside" aria-live="polite">
+      <div class="flip" id="flip">
+        <div class="flip__inner">
+          <div class="flip__face card pending-face" id="pending">
+            <div class="pending-face__art">
+              <div class="decision__gauge" id="pending-gauge" style="padding:0">
+                <div class="gauge-center">
+                  <div class="gauge-center__score" style="color:var(--ink-4)">—</div>
+                </div>
+              </div>
+            </div>
+            <div class="pending-face__text">
+              <div class="pending-face__title" data-i18n="pending_title"></div>
+              <div class="pending-face__sub" data-i18n="pending_sub"></div>
+            </div>
+            <div class="pending-face__steps" id="steps">
+              <div class="step" data-step="0"><span class="step__dot"><svg class="icon"><use href="#i-check"/></svg></span><span data-i18n="step_validate"></span><span class="step__time"></span></div>
+              <div class="step" data-step="1"><span class="step__dot"><svg class="icon"><use href="#i-check"/></svg></span><span data-i18n="step_woe"></span><span class="step__time"></span></div>
+              <div class="step" data-step="2"><span class="step__dot"><svg class="icon"><use href="#i-check"/></svg></span><span data-i18n="step_scorecard"></span><span class="step__time"></span></div>
+              <div class="step" data-step="3"><span class="step__dot"><svg class="icon"><use href="#i-check"/></svg></span><span data-i18n="step_lgbm"></span><span class="step__time"></span></div>
+            </div>
+          </div>
+
+          <div class="flip__face flip__face--back card decision" id="decision">
+            <div id="decision-body"></div>
+            <div class="result-actions">
+              <button type="button" class="btn btn--sm" id="copy-btn"><svg class="icon"><use href="#i-copy"/></svg><span data-i18n="btn_copy_json"></span></button>
+              <button type="button" class="btn btn--sm btn--primary" id="new-btn"><svg class="icon"><use href="#i-plus"/></svg><span data-i18n="btn_new"></span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="note"><svg class="icon"><use href="#i-info"/></svg><span data-i18n="note_pd"></span></p>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="/static/js/pages/score.js?v={{ app_version }}"></script>
+{% endblock %}
